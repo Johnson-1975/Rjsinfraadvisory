@@ -1,0 +1,24 @@
+# dependencies
+node_modules
+
+# next.js
+.next
+out
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.next-dev.log
+.next-dev.err.log
+
+# env
+.env*
+
+# os
+.DS_Store
+Thumbs.db
+
+# temporary assets
+tmp-pdf-page*.png

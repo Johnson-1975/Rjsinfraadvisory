@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-brand-bg text-brand-text font-body antialiased;
+  background-image: radial-gradient(
+      1000px circle at 10% 0%,
+      rgba(220, 255, 79, 0.06),
+      transparent 38%
+    ),
+    radial-gradient(1300px circle at 95% 90%, rgba(56, 215, 232, 0.06), transparent 34%);
+  background-attachment: fixed;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-brand-line bg-brand-surface shadow-panel;
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.02),
+      rgba(255, 255, 255, 0)
+    );
+  }
+
+  .neon-pill {
+    @apply inline-flex items-center rounded-full border border-brand-accent/50 bg-brand-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent;
+  }
+
+  .button-primary {
+    @apply inline-flex items-center justify-center rounded-full bg-brand-accent px-6 py-3 text-sm font-semibold text-brand-bg shadow-glow transition duration-300 ease-premium hover:-translate-y-0.5 hover:brightness-105;
+    background-image: linear-gradient(135deg, rgba(0, 255, 156, 1), rgba(220, 255, 79, 0.92));
+  }
+
+  .button-secondary {
+    @apply inline-flex items-center justify-center rounded-full border border-brand-line px-6 py-3 text-sm font-semibold text-brand-text transition duration-300 ease-premium hover:border-brand-accent hover:text-brand-accent;
+  }
+
+  .glass-panel {
+    @apply rounded-[2rem] border border-brand-line/80 bg-brand-canvas/70 shadow-panel backdrop-blur-xl;
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.04),
+      rgba(255, 255, 255, 0.01)
+    );
+  }
+}
+
+/* Hero CTA shimmer on hover */
+@layer utilities {
+  .group:hover .group-hover\:translate-x-full {
+    transform: translateX(100%);
+  }
+}
