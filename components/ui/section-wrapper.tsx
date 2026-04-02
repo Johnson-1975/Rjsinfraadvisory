@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { motionTransition } from "@/lib/motion";
+import { sectionReveal } from "@/lib/motion";
 
 type SectionTone = "base" | "canvas";
 type SectionPadding = "md" | "lg" | "xl";
@@ -20,8 +20,8 @@ export type SectionWrapperProps = {
 };
 
 const toneClasses: Record<SectionTone, string> = {
-  base: "bg-brand-bg",
-  canvas: "bg-brand-canvas"
+  base: "bg-transparent",
+  canvas: "bg-brand-canvas/50"
 };
 
 const paddingClasses: Record<SectionPadding, string> = {
@@ -49,12 +49,20 @@ export function SectionWrapper({
   return (
     <motion.section
       id={id}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={motionTransition.base}
-      className={cn(paddingClasses[padding], toneClasses[tone], className)}
+      variants={sectionReveal()}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.08 }}
+      className={cn(
+        "relative",
+        paddingClasses[padding],
+        toneClasses[tone],
+        className
+      )}
     >
+      {/* Section radial glow behind content */}
+      <div className="absolute left-1/2 top-1/2 -z-10 h-[500px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-accent/[0.03] blur-[120px] pointer-events-none" />
+
       <div
         className={cn(
           "mx-auto w-full px-5 sm:px-8 lg:px-10",

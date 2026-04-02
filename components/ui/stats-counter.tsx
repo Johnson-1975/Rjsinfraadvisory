@@ -31,22 +31,55 @@ export function StatsCounter({
 }: StatsCounterProps) {
   return (
     <motion.article
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, scale: 0.9 }}
+      whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true, amount: 0.35 }}
       transition={motionTransition.base}
-      whileHover={{ y: -3 }}
       className={cn(
-        "rounded-2xl border border-brand-line bg-brand-canvas p-6 text-center transition duration-300 ease-premium hover:border-brand-accent/65 hover:shadow-glow",
+        "group relative flex flex-col items-center justify-center rounded-[2rem] border border-white/10 bg-white/5 p-8 text-center transition-all duration-500 hover:shadow-glow",
         className
       )}
     >
-      <p className={cn("font-display text-4xl sm:text-5xl", toneClasses[tone])}>
-        {prefix}
-        <AnimatedCounter value={value} suffix={suffix} />
-      </p>
-      <p className="mt-3 text-xs uppercase tracking-[0.18em] text-brand-muted">{label}</p>
-      {description ? <p className="mt-2 text-sm text-brand-muted">{description}</p> : null}
+      <div className="absolute inset-0 z-0 flex items-center justify-center opacity-20 transition-opacity duration-500 group-hover:opacity-40">
+        <svg className="h-32 w-32 -rotate-90 transform" viewBox="0 0 100 100">
+          <circle
+            cx="50"
+            cy="50"
+            r="45"
+            fill="transparent"
+            stroke="currentColor"
+            strokeWidth="2"
+            className="text-brand-line/30"
+          />
+          <motion.circle
+            cx="50"
+            cy="50"
+            r="45"
+            fill="transparent"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeDasharray="283"
+            initial={{ strokeDashoffset: 283 }}
+            whileInView={{ strokeDashoffset: 70 }}
+            viewport={{ once: true }}
+            transition={{ duration: 2, ease: "easeOut", delay: 0.2 }}
+            className={cn(toneClasses[tone])}
+          />
+        </svg>
+      </div>
+
+      <div className="relative z-10">
+        <p className={cn("font-display text-5xl font-bold tracking-tighter", toneClasses[tone])}>
+          {prefix}
+          <AnimatedCounter value={value} suffix={suffix} />
+        </p>
+        <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.25em] text-brand-accent brightness-110">
+          {label}
+        </p>
+        {description ? <p className="mt-3 text-sm leading-relaxed text-brand-muted line-clamp-2">{description}</p> : null}
+      </div>
+      
+      <div className="neon-edge-glow opacity-40 group-hover:opacity-100 transition-opacity" />
     </motion.article>
   );
 }

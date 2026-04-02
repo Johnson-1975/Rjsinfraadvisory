@@ -8,36 +8,19 @@ import { Card } from "@/components/ui/card";
 import { ParallaxImageCard } from "@/components/ui/parallax-image-card";
 import { SectionWrapper } from "@/components/ui/section-wrapper";
 import { AnimatedHeading } from "@/components/ui/animated-heading";
-
-const parent = {
-  hidden: { opacity: 0, y: 18 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: [0.22, 1, 0.36, 1],
-      staggerChildren: 0.08
-    }
-  }
-};
-
-const item = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }
-};
+import { cardStagger, cardItem } from "@/lib/motion";
 
 export function ServicesSection() {
   return (
     <SectionWrapper tone="canvas">
       <AnimatedHeading
-          eyebrow="Services"
-          title="End-to-end real estate solutions for every strategic move."
-          description="From land deals to investment structuring, our service portfolio is designed to reduce risk and maximize confidence."
-          align="center"
+        eyebrow="Services"
+        title="End-to-end real estate solutions for every strategic move."
+        description="From land deals to investment structuring, our service portfolio is designed to reduce risk and maximize confidence."
+        align="center"
       />
 
-      <AnimatedReveal delay={0.08} className="mt-10">
+      <AnimatedReveal delay={0.1} className="mt-12">
         <ParallaxImageCard
           src="/hero-skyline.png"
           alt="Premium services visual for real estate and investment advisory"
@@ -50,21 +33,21 @@ export function ServicesSection() {
       </AnimatedReveal>
 
       <motion.div
-        className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-        variants={parent}
+        className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 perspective-1200"
+        variants={cardStagger(0.1)}
         initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.2 }}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.15 }}
       >
         {services.map((service) => (
-          <motion.div key={service.title} variants={item}>
+          <motion.div key={service.title} variants={cardItem()}>
             <Card
               variant="service"
               eyebrow="Service"
               title={service.title}
               description={service.description}
               footer={
-                <p className="text-xs leading-relaxed uppercase tracking-[0.18em] text-brand-accent">
+                <p className="text-[10px] font-bold leading-relaxed uppercase tracking-[0.2em] text-brand-accent brightness-110">
                   {service.outcome}
                 </p>
               }
@@ -73,7 +56,7 @@ export function ServicesSection() {
         ))}
       </motion.div>
 
-      <AnimatedReveal delay={0.14} className="mt-10 text-center">
+      <AnimatedReveal delay={0.15} className="mt-12 text-center">
         <Link href="/services" className="button-secondary">
           View Detailed Services
         </Link>

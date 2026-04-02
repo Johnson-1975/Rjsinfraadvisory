@@ -30,13 +30,14 @@ export function ParallaxImageCard({
     offset: ["start end", "end start"]
   });
   const y = useTransform(scrollYProgress, [0, 1], [-28, 28]);
-  const scale = useTransform(scrollYProgress, [0, 1], [1.06, 1]);
+  const scale = useTransform(scrollYProgress, [0, 1], [1.08, 1]);
+  const contentY = useTransform(scrollYProgress, [0, 1], [16, -12]);
 
   return (
     <motion.div
       ref={ref}
-      whileHover={{ y: -6 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ y: -8, scale: 1.01 }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         "panel group relative isolate overflow-hidden rounded-[2rem] border border-brand-line/80",
         className
@@ -48,19 +49,24 @@ export function ParallaxImageCard({
           alt={alt}
           fill
           className={cn(
-            "object-cover opacity-80 saturate-[0.9] transition duration-500 ease-premium group-hover:scale-[1.04]",
+            "object-cover opacity-80 saturate-[0.92] transition duration-700 ease-premium group-hover:scale-[1.06] group-hover:saturate-100",
             imageClassName
           )}
           sizes="(max-width: 1024px) 100vw, 50vw"
           priority={false}
         />
       </motion.div>
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(0,255,156,0.20),transparent_26%),linear-gradient(180deg,rgba(7,10,11,0.18),rgba(7,10,11,0.78)_50%,rgba(7,10,11,0.94)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(0,255,156,0.20),transparent_26%),radial-gradient(circle_at_80%_10%,rgba(220,255,79,0.16),transparent_24%),linear-gradient(180deg,rgba(7,10,11,0.12),rgba(7,10,11,0.74)_48%,rgba(7,10,11,0.94)_100%)]" />
       <div className="absolute inset-0 bg-grid bg-[size:44px_44px] opacity-[0.12]" />
-      <div className="absolute -left-12 top-8 h-32 w-32 rounded-full bg-brand-accent/20 blur-3xl transition duration-500 group-hover:bg-brand-accent/30" />
-      <div className="absolute -bottom-10 right-0 h-36 w-36 rounded-full bg-brand-cyan/15 blur-3xl transition duration-500 group-hover:bg-brand-cyan/25" />
+      <div className="absolute inset-[1px] rounded-[inherit] border border-white/8 opacity-60" />
+      <div className="absolute -left-12 top-8 h-32 w-32 rounded-full bg-brand-accent/20 blur-3xl transition duration-700 group-hover:scale-110 group-hover:bg-brand-accent/32" />
+      <div className="absolute -bottom-10 right-0 h-36 w-36 rounded-full bg-brand-cyan/15 blur-3xl transition duration-700 group-hover:scale-110 group-hover:bg-brand-cyan/25" />
+      <div className="absolute inset-x-[14%] top-0 h-24 rounded-full bg-white/10 blur-3xl opacity-30 transition duration-700 group-hover:opacity-45" />
 
-      <div className="relative z-10 flex min-h-[360px] flex-col justify-end p-6 sm:p-8">
+      <motion.div
+        style={{ y: contentY }}
+        className="relative z-10 flex min-h-[360px] flex-col justify-end p-6 sm:p-8"
+      >
         {eyebrow ? (
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand-accent">
             {eyebrow}
@@ -76,7 +82,7 @@ export function ParallaxImageCard({
             {description}
           </p>
         ) : null}
-      </div>
+      </motion.div>
     </motion.div>
   );
 }

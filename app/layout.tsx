@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { site } from "@/lib/site";
 import type { ReactNode } from "react";
 import { MotionProvider } from "@/components/providers/motion-provider";
+import { CursorGlow } from "@/components/ui/cursor-glow";
 
 const headingFont = IBM_Plex_Mono({
   subsets: ["latin"],
@@ -64,18 +65,23 @@ export default function RootLayout({
 
   return (
     <html lang="en" className={`${headingFont.variable} ${bodyFont.variable}`}>
-      <body className="font-[var(--font-body)]">
+      <body className="font-body">
+        <div className="bg-mesh-container">
+          <div className="mesh-blob h-[600px] w-[600px] bg-brand-accent/20 -top-[10%] -left-[10%]" />
+          <div className="mesh-blob h-[500px] w-[500px] bg-brand-cyan/20 top-[60%] -right-[5%]" />
+          <div className="mesh-blob h-[400px] w-[400px] bg-brand-accent/15 top-[20%] left-[40%]" />
+        </div>
+        <div className="noise-overlay" />
+        
         <MotionProvider>
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
           />
-          <style>{`
-            h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); }
-          `}</style>
           <Navbar />
-          <main>{children}</main>
+          <main className="relative z-0">{children}</main>
           <Footer />
+          <CursorGlow />
         </MotionProvider>
       </body>
     </html>

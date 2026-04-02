@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { leaders } from "@/lib/site";
 import { AnimatedReveal } from "@/components/ui/animated-reveal";
 import { Container } from "@/components/ui/container";
+import { Card } from "@/components/ui/card";
 import { ParallaxImageCard } from "@/components/ui/parallax-image-card";
 import { SectionHeading } from "@/components/ui/section-heading";
 
@@ -52,37 +53,33 @@ export function LeadershipSection() {
         </AnimatedReveal>
 
         <motion.div
-          className="mt-12 grid gap-6 md:grid-cols-2"
+          className="mt-12 grid gap-8 md:grid-cols-2"
           variants={parent}
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, amount: 0.2 }}
         >
           {leaders.map((leader) => (
-            <motion.article
+            <Card
               key={leader.name}
-              variants={item}
-              className="group panel relative overflow-hidden p-7 transition duration-300 ease-premium hover:border-brand-accent/60 hover:shadow-glow"
-            >
-              <div className="absolute left-0 top-0 h-1 w-full bg-brand-accent/75" />
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">
-                {leader.role}
-              </p>
-              <h3 className="mt-3 font-display text-2xl text-brand-text">{leader.name}</h3>
-              <p className="mt-4 text-sm leading-relaxed text-brand-muted sm:text-base">
-                {leader.bio}
-              </p>
-              {"linkedinHref" in leader && leader.linkedinHref ? (
-                <Link
-                  href={leader.linkedinHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-6 inline-flex rounded-full border border-brand-line px-4 py-2 text-sm font-medium text-brand-text transition hover:border-brand-accent hover:text-brand-accent"
-                >
-                  View LinkedIn
-                </Link>
-              ) : null}
-            </motion.article>
+              variant="testimonial"
+              eyebrow={leader.role}
+              title={leader.name}
+              description={leader.bio}
+              tilt={true}
+              footer={
+                "linkedinHref" in leader && leader.linkedinHref ? (
+                  <Link
+                    href={leader.linkedinHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="button-secondary h-10 px-4 text-xs"
+                  >
+                    Connect on LinkedIn
+                  </Link>
+                ) : null
+              }
+            />
           ))}
         </motion.div>
       </Container>

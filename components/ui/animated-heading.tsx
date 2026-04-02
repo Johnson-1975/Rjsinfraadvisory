@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import type { ElementType } from "react";
 import { cn } from "@/lib/cn";
-import { fadeInUp, staggerContainer } from "@/lib/motion";
+import { fadeInUp, staggerContainer, easeSmooth } from "@/lib/motion";
 
 export type AnimatedHeadingProps = {
   eyebrow?: string;
@@ -26,10 +26,10 @@ export function AnimatedHeading({
 }: AnimatedHeadingProps) {
   return (
     <motion.div
-      variants={staggerContainer(0.09)}
+      variants={staggerContainer(0.12, 0.05)}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.4 }}
+      viewport={{ once: true, amount: 0.3 }}
       className={cn(
         "max-w-3xl",
         align === "center" ? "mx-auto text-center" : "text-left",
@@ -38,20 +38,27 @@ export function AnimatedHeading({
     >
       {eyebrow ? (
         <motion.p
-          variants={fadeInUp(12)}
-          className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-brand-accent"
+          variants={fadeInUp(16)}
+          className="neon-pill mb-5"
         >
           {eyebrow}
         </motion.p>
       ) : null}
-      <motion.div variants={fadeInUp(16)}>
-        <TitleTag className="text-balance font-display text-3xl leading-tight text-brand-text sm:text-4xl">
+      <motion.div variants={fadeInUp(24)}>
+        <TitleTag className="text-balance text-4xl font-bold leading-[0.95] tracking-tighter text-brand-text sm:text-5xl">
           {title}{" "}
-          {highlight ? <span className="text-brand-accent">{highlight}</span> : null}
+          {highlight ? (
+            <span className="text-brand-accent brightness-110 drop-shadow-[0_0_12px_rgba(220,255,79,0.25)]">
+              {highlight}
+            </span>
+          ) : null}
         </TitleTag>
       </motion.div>
       {description ? (
-        <motion.p variants={fadeInUp(18)} className="mt-4 text-base text-brand-muted">
+        <motion.p
+          variants={fadeInUp(28)}
+          className="mt-5 text-lg leading-relaxed text-brand-muted font-medium"
+        >
           {description}
         </motion.p>
       ) : null}

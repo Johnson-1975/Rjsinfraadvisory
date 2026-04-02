@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { navLinks } from "@/lib/site";
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/cn";
-import { motionTransition } from "@/lib/motion";
+import { motionTransition, easeSmooth } from "@/lib/motion";
 
 type NavItem = {
   href: string;
@@ -19,7 +19,6 @@ export type NavbarProps = {
   items?: NavItem[];
   ctaLabel?: string;
   ctaHref?: string;
-  sticky?: boolean;
   className?: string;
 };
 
@@ -28,23 +27,26 @@ export function Navbar({
   items = navLinks,
   ctaLabel = "Book Consultation",
   ctaHref = "/contact",
-  sticky = true,
   className
 }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
-  const { scrollY } = useScroll();
-  const progressScaleX = useSpring(0, { stiffness: 120, damping: 24, mass: 0.3 });
+  const { scrollYProgress } = useScroll();
+
+  const progressScaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
-    return scrollY.on("change", (latest) => {
-      setIsScrolled(latest > 24);
-      const pageHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = pageHeight > 0 ? latest / pageHeight : 0;
-      progressScaleX.set(progress);
-    });
-  }, [progressScaleX, scrollY]);
+    function onScroll() {
+      setIsScrolled(window.scrollY > 32);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   function isActive(href: string) {
     return href === "/" ? pathname === href : pathname.startsWith(href);
@@ -52,96 +54,144 @@ export function Navbar({
 
   return (
     <motion.header
-      initial={{ opacity: 0, y: -14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={motionTransition.base}
+      initial={{ opacity: 0, y: -30, filter: "blur(10px)" }}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      transition={{ duration: 0.8, ease: easeSmooth, delay: 0.2 }}
       className={cn(
-        "top-0 z-50 border-b border-brand-line/70 bg-brand-bg/90 backdrop-blur-xl transition duration-300 ease-premium",
-        isScrolled && "border-brand-accent/30 bg-brand-bg/80 shadow-[0_12px_48px_rgba(0,0,0,0.28)]",
-        sticky ? "sticky" : "relative",
+        "fixed inset-x-0 top-0 z-50 transition-all duration-700 ease-premium",
+        isScrolled
+          ? "bg-brand-bg/70 backdrop-blur-2xl shadow-[0_0_60px_-15px_rgba(0,0,0,0.5)]"
+          : "bg-transparent",
         className
       )}
     >
+      {/* Scroll progress bar */}
       <motion.div
-        style={{ scaleX: progressScaleX, originX: 0 }}
-        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-brand-accent via-brand-cyan to-brand-accent"
+        style={{ scaleX: progressScaleX, transformOrigin: "0%" }}
+        className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-brand-accent via-brand-cyan to-brand-accent"
       />
-      <Container>
-        <div className={cn("flex items-center justify-between transition-all duration-300 ease-premium", isScrolled ? "h-14" : "h-16")}>
-          <Link href="/" className="font-display text-lg font-semibold tracking-tight text-brand-text">
+
+      {/* Bottom laser glow */}
+      <div
+        className={cn(
+          "absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-brand-accent/40 to-transparent transition-opacity duration-700",
+          isScrolled ? "opacity-100" : "opacity-0"
+        )}
+      />
+
+      <Container className="relative">
+        <div
+          className={cn(
+            "flex items-center justify-between transition-all duration-700 ease-premium",
+            isScrolled ? "h-14" : "h-[4.5rem]"
+          )}
+        >
+          {/* Brand */}
+          <Link
+            href="/"
+            className="group flex items-center gap-2.5 font-display text-xl font-bold tracking-tighter text-brand-text"
+          >
+            <motion.span
+              className="h-2 w-2 rounded-full bg-brand-accent shadow-neon-sm"
+              whileHover={{ scale: 2 }}
+              transition={motionTransition.spring}
+            />
             {brand}
           </Link>
 
-          <nav className="hidden items-center gap-8 md:flex">
+          {/* Nav links */}
+          <nav className="hidden items-center gap-9 md:flex">
             {items.map((link) => (
-              <motion.div key={link.href} whileHover={{ y: -1 }}>
-                <Link
-                  href={link.href}
-                  className={cn(
-                    "text-sm font-medium transition duration-300 ease-premium hover:text-brand-accent",
-                    isActive(link.href) ? "text-brand-accent" : "text-brand-muted"
-                  )}
-                >
-                  {link.label}
-                </Link>
-              </motion.div>
-            ))}
-            <motion.div whileHover={{ y: -1 }}>
-              <Link href={ctaHref} className="button-primary px-5 py-2">
-                {ctaLabel}
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  "nav-link-animated text-sm font-medium transition-colors duration-300 ease-premium",
+                  isActive(link.href)
+                    ? "text-brand-accent"
+                    : "text-brand-muted hover:text-brand-accent"
+                )}
+              >
+                {link.label}
               </Link>
-            </motion.div>
+            ))}
+            <Link href={ctaHref} className="button-primary px-5 py-2.5 text-xs">
+              {ctaLabel}
+            </Link>
           </nav>
 
+          {/* Mobile hamburger */}
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-brand-line bg-brand-canvas text-brand-text transition hover:border-brand-accent hover:text-brand-accent md:hidden"
+            className="group inline-flex h-10 w-10 items-center justify-center rounded-full border border-brand-line/50 bg-white/5 text-brand-text backdrop-blur-md transition-all duration-300 hover:border-brand-accent hover:text-brand-accent md:hidden"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
           >
-            <span className="flex flex-col gap-1.5">
-              <span className="block h-0.5 w-5 bg-current" />
-              <span className="block h-0.5 w-5 bg-current" />
-              <span className="block h-0.5 w-5 bg-current" />
-            </span>
+            <div className="flex flex-col gap-[5px] transition-all">
+              <span
+                className={cn(
+                  "block h-[1.5px] w-5 bg-current transition-all duration-300",
+                  menuOpen && "translate-y-[3.25px] rotate-45"
+                )}
+              />
+              <span
+                className={cn(
+                  "block h-[1.5px] w-5 bg-current transition-all duration-300",
+                  menuOpen && "-translate-y-[3.25px] -rotate-45"
+                )}
+              />
+            </div>
           </button>
         </div>
       </Container>
 
+      {/* Mobile nav */}
       <AnimatePresence>
         {menuOpen ? (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={motionTransition.quick}
+            initial={{ opacity: 0, height: 0, filter: "blur(10px)" }}
+            animate={{ opacity: 1, height: "auto", filter: "blur(0px)" }}
+            exit={{ opacity: 0, height: 0, filter: "blur(10px)" }}
+            transition={{ duration: 0.4, ease: easeSmooth }}
             id="mobile-navigation"
-            className="border-t border-brand-line bg-brand-canvas md:hidden"
+            className="border-t border-white/5 bg-brand-bg/90 backdrop-blur-2xl md:hidden"
           >
-            <Container className="py-4">
-              <div className="flex flex-col gap-4">
-                {items.map((link) => (
-                  <Link
+            <Container className="py-6">
+              <div className="flex flex-col gap-5">
+                {items.map((link, i) => (
+                  <motion.div
                     key={link.href}
-                    href={link.href}
-                    className={cn(
-                      "text-sm font-medium transition hover:text-brand-accent",
-                      isActive(link.href) ? "text-brand-accent" : "text-brand-muted"
-                    )}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.06, duration: 0.4, ease: easeSmooth }}
+                  >
+                    <Link
+                      href={link.href}
+                      className={cn(
+                        "text-base font-medium transition hover:text-brand-accent",
+                        isActive(link.href) ? "text-brand-accent" : "text-brand-muted"
+                      )}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {link.label}
+                    </Link>
+                  </motion.div>
+                ))}
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3, duration: 0.4, ease: easeSmooth }}
+                >
+                  <Link
+                    href={ctaHref}
+                    className="button-primary w-fit px-5 py-2.5"
                     onClick={() => setMenuOpen(false)}
                   >
-                    {link.label}
+                    {ctaLabel}
                   </Link>
-                ))}
-                <Link
-                  href={ctaHref}
-                  className="button-primary w-fit px-5 py-2"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {ctaLabel}
-                </Link>
+                </motion.div>
               </div>
             </Container>
           </motion.div>
